@@ -202,15 +202,15 @@ function parse(t,now=new Date()){
  const r={date:new Date(now),start:null,end:null,due:null,to:'',goals:[],dur:0,budget:null,per:null,total:null,people:0,sport:'',venue:'',rain:/雨|淋/.test(t),plug:/插座|筆電|充電|平板/.test(t),quiet:/安靜|自修|自習|K書/i.test(t),nobike:/(不|別|沒)(可以|可|能|要|想|會|敢)?騎|不騎/.test(t),walk:/走路去|用走的|步行/.test(t),near:/近一?點|很近|附近/.test(t),max:0,buf:10,text:t};
  let m;
  // 時間
- const re=new RegExp('(早上|上午|中午|下午|晚上|傍晚)?(?:(\\d{1,2})[:：](\\d{2})|'+NUM+'點(?!心)(半|'+NUM+'分(?!鐘))?)','g'),T=[];
- while(m=re.exec(t)){let h=m[2]?+m[2]:cnum(m[4]),mi=m[3]?+m[3]:m[5]==='半'?30:m[6]?cnum(m[6]):0;if(h>24||mi>59)continue;const L=T.length?T[T.length-1].v:-1;
+ const re=new RegExp('(早上|上午|中午|下午|晚上|傍晚)?(?:(\\d{1,2})[:：](\\d{2})|'+NUM+'點(?!心)(半|'+NUM+'分(?!鐘)|([一二三四五]?十[一二三四五六七八九]?|[0-5]\\d)(?![\\d分個元塊人]))?)','g'),T=[];
+ while(m=re.exec(t)){let h=m[2]?+m[2]:cnum(m[4]),mi=m[3]?+m[3]:m[5]==='半'?30:m[6]||m[7]?cnum(m[6]||m[7]):0;if(h>24||mi>59)continue;const L=T.length?T[T.length-1].v:-1;
   if(/下午|晚上|傍晚/.test(m[1]||'')&&h<12)h+=12;else if(!m[1]&&!m[2]&&h<8)h+=12;else if(!m[1]&&h<=11&&L>=h*60+mi)h+=12;
   const pre=t.slice(Math.max(0,m.index-3),m.index),post=t.slice(re.lastIndex).split(/[，,。；;]/)[0];let k='';
   if(new RegExp('^(到|至)(早上|上午|中午|下午|晚上|傍晚)?('+NUM+'點|\\d{1,2}[:：])').test(post))k='start';
-  else if(/^(以前|之前|前)?(就)?(要|得|必須|需要)?(到|抵達|趕到|去)(?!家)|^(以前|之前|前)?(就)?(要|得|有)?(補習|上課|家教|搭|集合|開演|有約)/.test(post)){k='due';const d=post.match(/(?:到|抵達|去)(.{2,14})$/);if(d&&!/^(補習班?|上課|家教|那邊|那裡|了)$/.test(d[1]))r.to=d[1].replace(/(補習|上課|集合|的補習班|才行|來得及嗎?).*$/,'').replace(/[嗎呢？?]+$/,'');}
+  else if(/^(以前|之前|前)?(就)?(要|得|必須|需要)?(到|抵達|趕到)(?!家)|^(以前|之前|前)(就)?(要|得|必須|需要)?去|^(就)?(要|得)?去(補習|上課|家教|搭|集合)|^(以前|之前|前)?(就)?(要|得|有)?(補習|上課|家教|搭|集合|開演|有約)/.test(post)){k='due';const d=post.match(/(?:到|抵達|去)(.{2,14})$/);if(d&&!/^(補習班?|上課|家教|那邊|那裡|了)$/.test(d[1]))r.to=d[1].replace(/(補習|上課|集合|的補習班|才行|來得及嗎?).*$/,'').replace(/[嗎呢？?]+$/,'');}
   else if(/^(以前|之前|前)?(就)?(要|得|必須)?(走|離開|結束|回家|到家)/.test(post))k='end';
   else if(/(到|至|[-~～–])$/.test(pre))k='end';
-  else if(/^(放學|出發|下課|開始|從)/.test(post))k='start';
+  else if(/^(就)?(想|要)?(放學|出發|下課|開始|從|去)/.test(post))k='start';
   T.push({v:h*60+mi,k})}
  for(const k of ['start','end','due']){const x=T.find(y=>y.k===k);if(x){r[k]=x.v;x.u=1}}
  for(const x of T.filter(y=>!y.k)){if(r.start===null)r.start=x.v;else if(r.end===null&&r.due===null)r.end=x.v}
