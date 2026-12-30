@@ -266,7 +266,7 @@ const ln=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a
 const gmap=(x)=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x)}`;
 const gnear=q=>P?`https://www.google.com/maps/search/${encodeURIComponent(q)}/@${P.lat},${P.lng},16z`:gmap(q+' 新北市');
 // 店名＋分店＋完整地址，Google 地圖才會直接開到那一家；只有座標的無名場地就開座標
-const spot=(x,all)=>{if(/^(籃球場|羽球場|網球場|游泳池|公園|球場)$/.test(x.n))return gmap(x.lat+','+x.lng);let d=x.ds;const c={};all.forEach(y=>y.ds&&(c[y.ds]=(c[y.ds]||0)+1));if(!d||c[d]<3)d=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||d||'';return gmap([x.n,x.n.includes(x.br)?'':x.br,(x.ct||'新北市')+d+(x.rd||'')].filter(Boolean).join(' '))};
+const spot=(x,all)=>{if(/^(籃球場|羽球場|羽球館|田徑場|網球場|游泳池|公園|球場)$/.test(x.n))return gmap(x.lat+','+x.lng);let d=x.ds;const c={};all.forEach(y=>y.ds&&(c[y.ds]=(c[y.ds]||0)+1));if(!d||c[d]<3)d=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||d||'';return gmap([x.n,x.n.includes(x.br)?'':x.br,(x.ct||'新北市')+d+(x.rd||'')].filter(Boolean).join(' '))};
 const gs=q=>'https://www.google.com/search?q='+encodeURIComponent(q);
 const pname=()=>P&&P.n!=='我的位置'?P.n+' ':'';
 const dir=(to,m)=>`https://www.google.com/maps/dir/?api=1${P?`&origin=${P.lat},${P.lng}`:''}&destination=${encodeURIComponent(to)}&travelmode=${m}`;
