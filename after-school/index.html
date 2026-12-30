@@ -214,12 +214,13 @@ function parse(t,now=new Date()){
   T.push({v:h*60+mi,k})}
  for(const k of ['start','end','due']){const x=T.find(y=>y.k===k);if(x){r[k]=x.v;x.u=1}}
  for(const x of T.filter(y=>!y.k)){if(r.start===null)r.start=x.v;else if(r.end===null&&r.due===null)r.end=x.v}
- if(m=t.match(/(?:補習班|下一站|家教)(?:在|靠近)(.{2,10}?)(?:[，,。；;]|附近|旁邊|$)/))r.to=m[1];
+ if(m=t.match(/(?:補習班|下一站|家教)(?:在|靠近|是)(.{2,10}?)(?:[，,。；;]|附近|旁邊|$)/))r.to=m[1];
  // 日期
  if(/後天/.test(t))r.date.setDate(r.date.getDate()+2);else if(/明天|明日/.test(t))r.date.setDate(r.date.getDate()+1);
  else if(m=t.match(/(下)?(?:週|周|星期|禮拜)([一二三四五六日天])/)){const w=WD.indexOf(m[2]==='天'?'日':m[2]),c=r.date.getDay(),a=(c+6)%7,b=(w+6)%7;let d=b-a;if(m[1])d+=7;else if(d<0)d+=7;r.date.setDate(r.date.getDate()+d)}
- const today=ymd(r.date)===ymd(now),cu=now.getHours()*60+now.getMinutes();
- if(r.start===null){r.startGuess=true;r.start=today?cu:r.date.getDay()%6?1020:600}
+ let today=ymd(r.date)===ymd(now);const cu=now.getHours()*60+now.getMinutes();
+ if(today&&!/今天|今晚|現在/.test(t)&&(r.start===null?cu>=1260:cu>r.start+60)){r.date.setDate(r.date.getDate()+1);today=false}
+ if(r.start===null){r.startGuess=true;r.start=today&&cu>=360?cu:r.date.getDay()%6?1020:600}
  for(const k of ['end','due'])if(r[k]!==null&&r[k]<720&&r[k]<=r.start)r[k]+=720;
  // 停留多久、最遠多久
  if(m=t.match(new RegExp(NUM+'分鐘(?:內|以內|就到|可到)')))r.max=cnum(m[1]);
@@ -298,7 +299,7 @@ $('gps').onclick=()=>{if(!navigator.geolocation){$('where').textContent='這個�
 const wx=async()=>W??=await api.wx(P);
 async function rainAt(d,min){try{const w=await wx(),i=w.hourly.time.indexOf(ymd(d)+'T'+String(Math.min(23,Math.floor(min/60))).padStart(2,'0')+':00');return i<0?null:w.hourly.precipitation_probability[i]}catch{return null}}
 /* ---------- 行程計算（時間都是當天的第幾分鐘） ---------- */
-const legs=(a,b,C,wet)=>{const m=dist(a,b)*1.3,w=Math.max(1,Math.round(m/75));if(w<=15||C.walk)return{t:w,how:'走路',m};if(C.nobike||wet||C.rain)return{t:Math.round(m/250)+12,how:'公車捷運',m};return{t:Math.round(m/200)+4,how:'YouBike',m}};
+const legs=(a,b,C,wet)=>{const m=dist(a,b)*1.3,w=Math.max(1,Math.round(m/75));if(w<=15||C.walk)return{t:w,how:'走路',m};const o=C.nobike||wet||C.rain?{t:Math.round(m/250)+12,how:'公車捷運',m}:{t:Math.round(m/200)+4,how:'YouBike',m};return w<=o.t+2?{t:w,how:'走路',m}:o};
 const PREP={eat:[10,0],sport:[5,10],study:[0,0],relax:[0,0]},PN={eat:'點餐、等餐',sport:'準備'},FIX={eat:25,sport:30,study:60,relax:30},MINS={eat:15,sport:15,study:20,relax:15};
 /* st:[{g,go,a?,b?}] go=到這站的分鐘數；C:{start,end,due,buf,dur}；last=最後一站到下一站的分鐘數 */
 function calc(st,C,last){
@@ -344,7 +345,7 @@ $('qBox').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='nx')$('nxB').click()}
 
 /* ---------- 找候選地點 ---------- */
 const FQ=[['[restaurant]',.004],['[fast_food]',.009],['[restaurant]',.009],['便當',.009],['麵',.009],['早餐',.009]],SQ=[['[park]',.02],['籃球場',.025],['羽球',.03],['游泳池',.03],['田徑場',.03]];
-const foodOk=x=>/^(restaurant|fast_food|food_court|cafe)$/.test(x.k)&&!(CHAIN.test(x.n)&&!x.br&&!/號/.test(x.rd)&&!/[店廳]$/.test(x.n));
+const foodOk=x=>/^(restaurant|fast_food|food_court|cafe)$/.test(x.k)&&!(CHAIN.test(x.n)&&!x.br&&!/號/.test(x.rd)&&!/[店廳]$/.test(x.n))&&!/^(素食|便當|自助餐|小吃|小吃店|早餐店?|麵店|餐廳|水餃)$/.test(x.n);
 let NOTE=[];
 async function cand(g,c,wet){const near=(a,k)=>a.map(x=>({...x,m:dist(P,x)})).sort((a,b)=>a.m-b.m).slice(0,k);
  if(g==='study'){NOTE.push(['lib']);const all=near(LIBS.filter(l=>dist(P,l)<7000),14),ok=[],no=[];for(const l of all){const o=open(l,c.date);if(o.no){no.push([l.n,o.no]);continue}ok.push({...l,id:'新北市立圖書館 '+l.n,a:o.a,b:o.b,tags:[l.q?'有自修空間':'官網沒寫自修室',l.plug&&'官網提到有插座'].filter(Boolean),todo:['現場有沒有空位',c.plug&&!l.plug&&'有沒有插座'].filter(Boolean),bad:c.plug&&!l.plug?1:0,cost:0,ct:'0 元'})}NOTE.no=no.slice(0,4);return ok}
@@ -354,7 +355,7 @@ async function cand(g,c,wet){const near=(a,k)=>a.map(x=>({...x,m:dist(P,x)})).so
  let l;const s=c.sport;if(g==='relax')l=pool.filter(run);else if(s==='跑步')l=pool.filter(x=>run(x)||x.t==='跑道');else if(s==='跑道')l=pool.filter(x=>x.t==='跑道');else if(s==='籃球')l=[...pool.filter(x=>/籃球/.test(x.n+x.sp)||/basketball/.test(x.sp)),...cen];else if(s==='羽球')l=[...pool.filter(x=>/羽/.test(x.n)),...cen];else if(s==='游泳')l=[...pool.filter(x=>x.t==='游泳'),...cen];else l=[...pool.filter(x=>run(x)||x.t==='球場'),...cen];
  if(c.venue&&g==='sport'){let v=null;try{v=await api.geo(c.venue)}catch{}if(v&&dist(P,v)<3e4){l=l.filter(x=>dist(x,v)>400);l.unshift({n:c.venue,lat:v.lat,lng:v.lng,t:/公園|操場/.test(c.venue)?'公園':'運動中心',pin:1})}}
  const seen=new Set(),out=near(l,40).filter(x=>{const k=x.n.length<5?x.n+x.lat.toFixed(2)+x.lng.toFixed(2):x.n;return!seen.has(k)&&seen.add(k)}).slice(0,16);if(l[0]?.pin&&!out.some(x=>x.pin))out.unshift({...l[0],m:dist(P,l[0])});
- return out.map(x=>{const inn=x.t==='運動中心'||x.t==='游泳'||/館|室內/.test(x.n),free=x.t==='公園'||x.t==='跑道'||/^籃球場$/.test(x.n),fr=x.x&&ymd(c.date)<='2027-01-03';return{...x,id:null,url:x.t==='運動中心'&&!x.k?gmap(x.n+' 新北市'):x.pin?gmap(x.n+' 新北市'):spot(x,SPORT),in:inn,tags:[inn?'室內':'戶外',fr?x.x:''].filter(Boolean),todo:[x.t==='公園'?'晚上照明':x.t==='跑道'?'對外開放時間':'開放時間和現場使用狀況',!free&&!fr&&'費用',inn&&'要不要預約'].filter(Boolean),bad:(wet&&!inn?2:0)+(c.budget===0&&!free&&!fr?3:0),cost:free||fr?0:null,ct:free||fr?'0 元':'費用待確認',paid:!free&&!fr}})}
+ return out.map(x=>{const inn=x.t==='運動中心'||x.t==='游泳'||/館|室內/.test(x.n),free=x.t==='公園'||x.t==='跑道'||/^籃球場$/.test(x.n),fr=x.x&&ymd(c.date)<='2027-01-03';const gn=/^(籃球場|羽球場|羽球館|田徑場|公園|游泳池|球場)$/.test(x.n);return{...x,n:gn&&x.rd?`${x.n}（${x.rd}）`:x.n,id:null,url:x.t==='運動中心'&&!x.k?gmap(x.n+' 新北市'):x.pin?gmap(x.n+' 新北市'):spot(x,SPORT),in:inn,tags:[inn?'室內':'戶外',fr?x.x:''].filter(Boolean),todo:[x.t==='公園'?'晚上照明':x.t==='跑道'?'對外開放時間':'開放時間和現場使用狀況',!free&&!fr&&'費用',inn&&'要不要預約'].filter(Boolean),bad:(wet&&!inn?2:0)+(c.budget===0&&!free&&!fr?3:0),cost:free||fr?0:null,ct:free||fr?'0 元':'費用待確認',paid:!free&&!fr}})}
 
 /* ---------- 排出方案 ---------- */
 let PL=[],TOP=[];
@@ -369,7 +370,7 @@ function draw(rp){const c=C,ok=PL.filter(p=>p.r.ok&&!(p.bad>=3&&c.budget===0)),b
  const pin=p=>p.xs.some(x=>x.pin)?1:0;ok.sort((a,b)=>pin(b)-pin(a)||(a.bad>0)-(b.bad>0)||a.bad-b.bad||by(a,b)||(b.xs[0].q?1:0)-(a.xs[0].q?1:0));
  const seen=new Set(),top=ok.filter(p=>{const k=seqKey(p);return!seen.has(k)&&seen.add(k)}).slice(0,3);TOP=top;let h='';
  if(c.total!==null&&c.people){const e=Math.ceil(c.total/c.people);h+=`<div class="msg${c.budget!==null&&e>c.budget?' err':''}"><b>${c.total} 元分給 ${c.people} 人，每人 ${e} 元。</b>${c.budget!==null?e>c.budget?`超過上限 ${e-c.budget} 元。`:'在預算內。':''}</div>`}
- if(rp===null)h+=busy('當天天氣查不到，下面的方案沒有考慮下雨。');else if(rp>=50)h+=busy(`${hm(c.start)} 降雨機率 ${rp}%，不安排騎車，室內排前面。`);
+ if(rp===null)h+=busy('當天天氣查不到，下面的方案沒有考慮下雨。');else if(rp>=50)h+=busy(`${hm(c.start)} 降雨機率 ${rp}%，不安排騎車，室內排前面。${c.goals.includes('relax')?'想放鬆也可以改看展覽。':''}`);
  if(c.goals.length>3)h+=busy('一次最多排三件事，這裡先排前三件。');
  if(c.sport==='跑道'&&c.goals.includes('sport'))h+=busy('只找田徑跑道，公園步道不算。');
  if(top.length){
@@ -384,7 +385,7 @@ const wet0=r=>r!==null&&r>=50;
 const VERB={eat:'用餐',sport:'運動',study:'讀書',relax:'放鬆'};
 function card(p,i,top){const c=C,r=p.r,f=r.steps[r.fi],x=p.xs[r.fi],v=f.g==='sport'?{籃球:'打籃球',羽球:'打羽球',跑步:'跑步',跑道:'練跑',游泳:'游泳'}[c.sport]||'運動':VERB[f.g],known=p.xs.every(y=>y.cost!==null),cost=p.xs.reduce((a,y)=>a+(y.cost||0),0),todo=[...new Set(p.xs.flatMap(y=>y.todo))];
  const mv=[...p.xs.map(y=>y.how),p.nx.t?p.nx.how:''],fare=mv.some(y=>/公車|YouBike|估算/.test(y));
- let why='';if(i===0)why=p.xs.some(y=>y.pin)?'你指定的地點':{最快:'最快到',停最久:'能停最久',少移動:'路上花的時間最少'}[SORT]+(p.bad===0&&top.some(q=>q.bad)?'，資料也比較完整':'');else{const d=p.r.first-top[0].r.first,s=r.stay-top[0].r.stay;why=[d?`${d>0?'晚':'早'} ${Math.abs(d)} 分鐘到`:'一樣快到',s?`${s>0?'多':'少'}待 ${Math.abs(s)} 分鐘`:''].filter(Boolean).join('，')}
+ let why='';if(i===0)why=p.xs.some(y=>y.pin)?'你指定的地點':(top.every(q=>({最快:r.first<=q.r.first,停最久:r.stay>=q.r.stay,少移動:p.move<=q.move})[SORT])?{最快:'最快到',停最久:'能停最久',少移動:'路上花的時間最少'}[SORT]:wetNow&&p.xs.every(y=>y.g!=='sport'&&y.in!==false)?'在室內，不怕下雨':'待確認的事比較少');else{const d=p.r.first-top[0].r.first,s=r.stay-top[0].r.stay;why=[d?`${d>0?'晚':'早'} ${Math.abs(d)} 分鐘到`:'一樣快到',s?`${s>0?'多':'少'}待 ${Math.abs(s)} 分鐘`:''].filter(Boolean).join('，')}
  const rows=[];r.steps.forEach((s,k)=>{const y=p.xs[k];rows.push([s.dep,s.arr,`${y.how}到${y.n}`]);if(s.wait)rows.push([s.arr,s.arr+s.wait,'等開門']);const [a,b]=PREP[s.g];if(a)rows.push([s.s-a,s.s,PN[s.g]]);rows.push([s.s,s.e,`${VERB[s.g]} ${s.stay} 分鐘`]);if(b)rows.push([s.e,s.out,'收操、更衣'])});
  if(c.due!==null){const lv=r.done;rows.push([lv,lv+p.nx.t,`${p.nx.how==='估算'?'前往下一站（先估 20 分鐘）':p.nx.how+'到'+(NX?.n||'下一站')}`]);if(c.due>lv+p.nx.t)rows.push([lv+p.nx.t,c.due,'提早到的時間'])}
  return`<div class="it${i?'':' top'}"><p class="mut">${i?'備案：':'推薦：'}${esc(why)}</p><h3>${p.xs.map(y=>esc(y.n)).join(' → ')}</h3><p class="big">可以${v} ${f.stay} 分鐘</p>${r.latest!==null?`<p class="ok"><b>最晚 ${hm(r.latest)} 離開</b>${f.g==='sport'?`，${hm(r.steps.length>1?f.e:r.latest-10)} 前要結束運動`:''}</p>`:`<p>${hm(f.s)} 到 ${hm(f.e)}</p>`}${r.short?`<p class="bad">比你想要的少 ${r.short} 分鐘</p>`:''}<p>${esc(p.xs[0].how)}約 ${r.steps[0].go} 分鐘到${c.due!==null?`，${hm(r.arrive)} 左右到${esc(NX?.n||'下一站')}`:''}</p><p>${known?`花費 ${cost} 元`:p.xs.length===1?p.xs[0].ct:(cost?`已知 ${cost} 元，`:'')+p.xs.filter(y=>y.cost===null).map(y=>y.ct).join('、')}${fare?'，車資另計':''}</p>${p.xs.flatMap(y=>y.tags).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}<p class="mut">出發前確認：${esc(todo.join('、'))}</p><details><summary>查看行程</summary><table>${rows.map(([a,b,t])=>`<tr><td>${hm(a)}–${hm(b)}</td><td>${esc(t)}</td></tr>`).join('')}</table></details><div class="acts">${p.xs.map((y,k)=>ln(k?dirFT(p.xs[k-1],y):dir(y.id||y.n+' '+(y.ds||'新北市'),MODE[y.how]),(p.xs.length>1?`第 ${k+1} 站`:'')+'路線')+ln(y.url||gmap(y.id||y.n),p.xs.length>1?`第 ${k+1} 站地圖`:'Google 地圖')).join('')}<button data-share="${i}">分享</button></div><div data-sh="${i}"></div></div>`}
