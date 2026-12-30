@@ -37,16 +37,16 @@ main.in{padding-top:24px;padding-bottom:48px}section[hidden]{display:none}
 .msg.err{background:#fdece8}
 .wx{display:grid;grid-template-columns:repeat(7,minmax(104px,1fr));gap:8px;overflow-x:auto;margin:14px 0}
 .wx div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}.wx .r{background:#dcebf7}
-.ext{margin:22px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.ext .bar{padding:12px;background:var(--soft)}
-.eng{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.eng button{padding:4px 12px;min-height:44px}
-.eng button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
-.ext iframe{display:block;width:100%;height:min(68vh,620px);border:0;background:#fff}
-.ext .wiki{padding:12px;max-height:620px;overflow:auto}
+.it a{display:inline-block;padding:6px 14px 6px 0}.tag{display:inline-block;background:var(--soft);border-radius:4px;padding:2px 8px;font-size:14px;margin:4px 6px 0 0}
+.chips [aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.out{border-top:1px solid var(--line);margin-top:26px;padding-top:16px}.out .chips a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid #93a8ac;border-radius:22px;text-decoration:none;color:var(--ink)}
+.chat{max-width:620px;margin:16px 0;display:grid;gap:10px}.chat p{margin:0;padding:12px 16px;border-radius:14px;max-width:88%;width:fit-content}.chat .b{background:var(--soft)}.chat .u{background:var(--deep);color:#fff;justify-self:end}
+.chk{width:22px;min-height:22px;height:22px;accent-color:var(--deep)}
 table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
 .tel{display:flex;justify-content:space-between;gap:12px;align-items:center}.tel a{font-size:32px;font-weight:800;color:var(--hot)}
 a{color:#0b5c8a}footer{border-top:1px solid var(--line);padding:20px 0 40px}
 @media(max-width:600px){header .chips{flex-wrap:nowrap;overflow-x:auto}header .chips button{flex:none}}
+@media(max-width:600px){nav .in{display:grid;grid-template-columns:repeat(4,1fr);gap:0}nav button{padding:6px 4px;min-height:44px}}
 @media(min-width:760px){.two{display:grid;grid-template-columns:1fr 1.5fr;gap:20px}}
 </style>
 </head>
@@ -65,16 +65,18 @@ a{color:#0b5c8a}footer{border-top:1px solid var(--line);padding:20px 0 40px}
 </div></div></header>
 <nav aria-label="功能"><div class="in" role="tablist" id="tabs"></div></nav>
 <main class="in">
-<section id="study"><h2>讀書地點</h2><p class="mut">只推薦你抵達時有開、沒在整修的新北市立圖書館。座位數是館內總數，不是即時空位。</p><div id="studyOut"><div class="msg">設定學校後，按「幫我找」。</div></div><div class="x" data-q="自習室" data-c="自習室|K書中心|咖啡廳 插座|圖書館"></div></section>
-<section id="go" hidden><h2>交通</h2><p class="mut">YouBike 車數與空位、公車捷運路線。</p><label for="dest">要去哪裡</label><div class="row"><input id="dest" placeholder="例如：新北市立圖書館總館"><button class="go" id="route">規劃</button></div><div class="chips" id="modes"></div><div id="routeOut"></div><div id="bikeOut"></div></section>
-<section id="eat" hidden><h2>平價美食</h2><p class="mut">步行約 10 分鐘內。價格、評價請看下方 Google 地圖，或記下你自己吃過的價格。</p><div class="x" data-q="便當" data-c="便當|自助餐|麵店|水餃|早午餐|素食"></div><h3 style="margin-top:24px">我的價格筆記</h3><p class="mut">只存在這台裝置。</p><div class="list" style="margin-bottom:0"><input id="nS" placeholder="店名" aria-label="店名"><input id="nI" placeholder="餐點" aria-label="餐點"><input id="nP" type="number" min="0" placeholder="價格（元）" aria-label="價格"><button id="nAdd">記下來</button></div><div id="notes"></div><h3 style="margin-top:24px">附近店家清單</h3><div class="chips"><button id="eatBtn">載入店家</button></div><div id="eatOut"></div></section>
-<section id="wx" hidden><h2>一週天氣</h2><div id="wxOut"><div class="msg">先設定位置。</div></div><p class="mut">預報來自 Open-Meteo，<a href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=65" target="_blank" rel="noopener">颱風、豪雨等警特報請看中央氣象署</a>。</p></section>
-<section id="fun" hidden><h2>考後放鬆</h2><div class="list" style="margin-bottom:0"><select id="fDay" aria-label="時間"><option value="7">7 天內</option><option value="14" selected>14 天內</option><option value="30">30 天內</option></select><select id="fFree" aria-label="預算"><option value="">不限預算</option><option value="1">標示免費</option></select><select id="fN" aria-label="人數"><option>自己一個人</option><option>兩三個人</option><option>一群人</option></select><button class="go" id="funBtn">找活動</button></div><div id="funTip"></div><div id="funOut"></div><div class="x" data-q="公園" data-c="公園|運動中心|河濱公園|展覽|電影院|桌遊"></div></section>
-<section id="exam" hidden><h2>考試資源</h2><div class="list" style="margin-bottom:0"><div><label for="eX">考試</label><select id="eX"><option value="2027-01-22">116 學測（116/1/22–24）</option><option value="2027-07-10">116 分科測驗（116/7/10–11）</option><option value="">段考或其他，自己選日期</option></select></div><div><label for="eD">考試日期</label><input type="date" id="eD"></div><div><label for="eS">科目</label><select id="eS"><option>國文</option><option>英文</option><option selected>數學</option><option>物理</option><option>化學</option><option>生物</option><option>地球科學</option><option>歷史</option><option>地理</option><option>公民</option></select></div><div><label for="eW">弱點單元</label><input id="eW" placeholder="例如：三角函數"></div><div><label for="eM">每天可讀幾分鐘</label><input id="eM" type="number" min="10" max="600" value="60"></div><div><label>&nbsp;</label><button class="go" id="plan" style="width:100%">排讀書計畫</button></div></div><div id="planOut"></div><h3 style="margin-top:20px">官方與免費資源</h3><ul id="offi"></ul><div class="x" data-e="v" data-q="" data-c=""></div></section>
-<section id="mind" hidden><h2>心情不好的時候</h2><p>考不好、和家人吵架、撐不下去，都可以打。不需要先想好怎麼說。</p><div class="list"><div class="it top tel"><div><h3>安心專線</h3><p class="mut">24 小時、免付費</p></div><a href="tel:1925">1925</a></div><div class="it tel"><div><h3>生命線</h3><p class="mut">電話協談</p></div><a href="tel:1995">1995</a></div><div class="it tel"><div><h3>張老師</h3><p class="mut">青少年與學生諮詢</p></div><a href="tel:1980">1980</a></div></div><div class="msg"><b>現在就有危險：</b>打 <a href="tel:119">119</a> 或 <a href="tel:110">110</a>，或請身邊的大人陪你。</div><h3>在學校</h3><p>可以直接走進輔導室，或請導師、信任的老師陪你去。打學校總機請他們轉輔導室也可以。</p><p class="mut">這裡不提供 AI 諮詢，你打的心情句子也不會被儲存或傳出去。</p></section>
-<section id="find" hidden><h2>什麼都能搜</h2><p class="mut">結果直接顯示在這一頁，不用切換網站。</p><div class="x" data-e="g" data-q="" data-c="新北 高中 活動|學測 時程|自主學習 計畫"></div></section>
+<section id="study"><h2>讀書地點</h2><p class="mut">只推薦你抵達時有開、沒在整修的新北市立圖書館。座位數是館內總數，不是即時空位。</p><div id="studyOut"><div class="msg">設定學校後，按「幫我找」。</div></div><div class="out"><h3>想看更多選擇</h3><p class="mut">會開新分頁到 Google 地圖。</p><div class="chips" data-map="自習室|K書中心|咖啡廳 插座|圖書館"></div></div></section>
+<section id="go" hidden><h2>交通</h2><p class="mut">先看 YouBike 還有沒有車，再決定怎麼去。</p><label for="dest">要去哪裡</label><div class="row"><input id="dest" placeholder="例如：新北市立圖書館總館"><button class="go" id="route">規劃</button></div><div id="routeOut"></div><div id="bikeOut"></div></section>
+<section id="eat" hidden><h2>100 元以內吃什麼</h2><p class="mut">先列出通常比較平價的店。實際價格請點開 Google 地圖確認，以現場為準。</p><div class="chips" id="eatF"></div><div id="eatOut"><div class="msg">先在最上方設定學校。</div></div><details id="noteBox"><summary>我的價格筆記（只存在這台裝置）</summary><div class="list" style="margin-bottom:0"><input id="nS" placeholder="店名" aria-label="店名"><input id="nI" placeholder="餐點" aria-label="餐點"><input id="nP" type="number" min="0" placeholder="價格（元）" aria-label="價格"><button id="nAdd">記下來</button></div><div id="notes"></div></details><div class="out"><h3>直接找 100 元以內</h3><p class="mut">會開新分頁到 Google 搜尋，每家店旁邊有價位。</p><div class="chips" data-cheap="便當|自助餐|麵店|水餃|早餐|素食"></div></div></section>
+<section id="wx" hidden><h2>一週天氣</h2><div class="list" style="margin-bottom:0"><div><label for="tA">上學時間</label><input id="tA" type="time" value="07:00"></div><div><label for="tB">放學時間</label><input id="tB" type="time" value="17:00"></div></div><div id="wxOut"><div class="msg">先設定位置。</div></div><p class="mut">預報來自 Open-Meteo，<a href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=65" target="_blank" rel="noopener">颱風、豪雨等警特報請看中央氣象署</a>。</p></section>
+<section id="fun" hidden><h2>考後放鬆</h2><div class="list" style="margin-bottom:0"><select id="fDay" aria-label="時間"><option value="7">7 天內</option><option value="14" selected>14 天內</option><option value="30">30 天內</option></select><select id="fFree" aria-label="預算"><option value="">不限預算</option><option value="100">100 元以內</option><option value="0">免費</option></select><select id="fN" aria-label="人數"><option>自己一個人</option><option>兩三個人</option><option>一群人</option></select></div><div id="funTip"></div>
+<h3 style="margin-top:20px">先動一動</h3><div class="chips" id="spF"></div><div id="spOut"><div class="msg">先在最上方設定學校。</div></div>
+<h3 style="margin-top:28px">看表演和展覽</h3><p class="mut">116 年文化幣在 1/1 早上 8 點開放領取，13 到 22 歲每人 1,200 點。標籤是依節目類型判斷，買票前請再確認。<a href="https://www.google.com/search?q=%E6%96%87%E5%8C%96%E5%B9%A3+%E5%AE%98%E7%B6%B2+%E8%97%9D%E6%96%87%E6%B6%88%E8%B2%BB%E9%BB%9E" target="_blank" rel="noopener">查文化幣使用地點</a></p><div class="chips" id="evF"></div><div id="funOut"></div></section>
+<section id="exam" hidden><h2>考試資源</h2><div class="list" style="margin-bottom:0"><div><label for="eX">考試</label><select id="eX"><option value="2027-01-22">116 學測（116/1/22–24）</option><option value="2027-07-10">116 分科測驗（116/7/10–11）</option><option value="">段考或其他，自己選日期</option></select></div><div><label for="eD">考試日期</label><input type="date" id="eD"></div><div><label for="eS">科目</label><select id="eS"><option>國文</option><option>英文</option><option selected>數學</option><option>物理</option><option>化學</option><option>生物</option><option>地球科學</option><option>歷史</option><option>地理</option><option>公民</option></select></div><div><label for="eW">弱點單元</label><input id="eW" placeholder="例如：三角函數"></div><div><label for="eM">每天可讀幾分鐘</label><input id="eM" type="number" min="10" max="600" value="60"></div><div><label>&nbsp;</label><button class="go" id="plan" style="width:100%">排讀書計畫</button></div></div><div id="planOut"></div><h3 style="margin-top:24px" id="pastH">歷年試題</h3><div id="past"></div><h3>免費學習資源</h3><div id="offi" class="list"></div></section>
+<section id="mind" hidden><h2>心情不好的時候</h2><div class="list"><div class="it top tel"><div><h3>安心專線</h3><p class="mut">24 小時、免付費</p></div><a href="tel:1925">1925</a></div><div class="it tel"><div><h3>生命線</h3><p class="mut">電話協談</p></div><a href="tel:1995">1995</a></div><div class="it tel"><div><h3>張老師</h3><p class="mut">青少年與學生諮詢</p></div><a href="tel:1980">1980</a></div></div><div class="msg"><b>現在就有危險：</b>打 <a href="tel:119">119</a> 或 <a href="tel:110">110</a>，或請身邊的大人陪你。</div><h3 style="margin-top:22px">想先說說看嗎</h3><p class="mut">選一個最接近的就好。回應是事先寫好的，不是 AI，也不是真人。你點的內容不會被儲存或傳出去。</p><div class="chat" id="chat" aria-live="polite"></div><div class="chips" id="say2"></div><div class="out"><h3>在學校找人</h3><p>可以直接走進輔導室，或請導師、信任的老師陪你去。</p><div class="chips" data-school="1"></div></div></section>
+<section id="find" hidden><h2>什麼都能搜</h2><p class="mut">輸入後選一個網站，會開新分頁。</p><label for="fq">想找什麼</label><input id="fq" placeholder="例如：自主學習計畫"><div class="out" style="border:0;margin:0;padding:0"><div class="chips" id="fOut"></div></div></section>
 </main>
-<footer><div class="in mut"><p>展示版。句子由規則判讀，還沒有接 AI 模型。圖書館資料於 115/12/30 整理自新北市立圖書館官網，<a href="https://www.library.ntpc.gov.tw/branch" target="_blank" rel="noopener">出發前請看各館公告</a>。淡水分館、林口分館和林口李科永紀念圖書館缺座標，尚未收錄。</p><p>其他來源：YouBike 站點資料、Open-Meteo、文化部藝文活動、© OpenStreetMap 貢獻者、維基百科。Google 與 Bing 的搜尋結果由各網站提供。</p></div></footer>
+<footer><div class="in mut"><p>展示版。句子由規則判讀，還沒有接 AI 模型。圖書館資料於 115/12/30 整理自新北市立圖書館官網，<a href="https://www.library.ntpc.gov.tw/branch" target="_blank" rel="noopener">出發前請看各館公告</a>。淡水分館、林口分館和林口李科永紀念圖書館缺座標，尚未收錄。</p><p>其他來源：YouBike 站點資料、Open-Meteo、文化部藝文活動、© OpenStreetMap 貢獻者。店家與場地可能不完整或過期。</p></div></footer>
 <script>
 const LIBS=`總館|25.00149|121.45296|A||1|需借閱證在現場機台登記自修室座位
 板橋江子翠分館|25.02603|121.47198|A||0|288 個閱覽座位，有插座|P
@@ -170,7 +172,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const hm=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0');
-const WD='日一二三四五六';let P=null,W=null,mode='r';
+const WD='日一二三四五六';let P=null,W=null,FOOD=null,SPORT=null;
 const dist=(a,b)=>{const r=Math.PI/180,x=(b.lng-a.lng)*r*Math.cos((a.lat+b.lat)/2*r),y=(b.lat-a.lat)*r;return Math.hypot(x,y)*6371000};
 async function get(u,ms=25000,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{...o,signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 const err=t=>`<div class="msg err">${esc(t)}</div>`,busy=t=>`<div class="msg">${esc(t)}</div>`;
@@ -181,8 +183,9 @@ const api={
  bikes:null,bikeAt:0,
  async bike(){if(this.bikes&&Date.now()-this.bikeAt<12e4)return this.bikes;const j=await get('https://apis.youbike.com.tw/json/station-yb2.json',40000);this.bikeAt=Date.now();return this.bikes=j.map(s=>({n:s.name_tw,lat:+s.lat,lng:+s.lng,b:s.available_spaces,e:s.empty_spaces,on:s.status===1,t:s.updated_at}))},
  wx(p){return get(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lng}&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=7`)},
- async food(p){const q=`[out:json][timeout:20];nwr(around:800,${p.lat},${p.lng})[amenity~"^(restaurant|cafe|fast_food)$"][name];out center tags 80;`;let e;for(const h of ['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'])try{const j=await get(h+'?data='+encodeURIComponent(q),30000);return j.elements.map(x=>({n:x.tags.name,lat:x.lat??x.center.lat,lng:x.lon??x.center.lon,a:x.tags['addr:full']||(x.tags['addr:street']||'')+(x.tags['addr:housenumber']?x.tags['addr:housenumber']+'號':''),tel:x.tags.phone||x.tags['contact:phone']||'',h:x.tags.opening_hours||''}))}catch(x){e=x}throw e},
- async events(){return this.ev??=(await get('https://cloud.culture.tw/frontsite/trans/SearchShowAction.do?method=doFindTypeJ&category=all',40000)).flatMap(e=>(e.showInfo||[]).filter(s=>/新北|[臺台]北市/.test(s.location)).map(s=>({t:e.title,l:s.location,pl:s.locationName,s:s.time,e:s.endTime,p:s.price||'',u:/^https?:/.test(e.sourceWebPromote)?e.sourceWebPromote:'',lat:+s.latitude||0,lng:+s.longitude||0})))},
+ async nom(q,p,d){const u=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&bounded=1&extratags=1&accept-language=zh-TW&viewbox=${p.lng-d},${p.lat+d},${p.lng+d},${p.lat-d}&q=`+encodeURIComponent(q);const w=Math.max(0,this.nt+1100-Date.now());this.nt=Date.now()+w;await new Promise(r=>setTimeout(r,w));return(await get(u,15000)).filter(x=>x.name).map(x=>({n:x.name,lat:+x.lat,lng:+x.lon,k:x.type,c:x.category,cu:x.extratags?.cuisine||'',sp:x.extratags?.sport||'',h:x.extratags?.opening_hours||'',tel:x.extratags?.phone||''}))},nt:0,
+ async near(key,qs,p,step){const id=`gl-${key}-${p.lat.toFixed(3)}-${p.lng.toFixed(3)}`,c=store.get(id);if(c&&Date.now()-c.t<6048e5)return c.a;let a=[],bad=0;for(const [q,d] of qs){try{a=a.concat(await this.nom(q,p,d));const s=new Set();a=a.filter(x=>{const k=x.n+x.lat.toFixed(3)+x.lng.toFixed(3);return!s.has(k)&&s.add(k)});step?.(a)}catch{bad++}}if(!a.length&&bad)throw Error('nom');if(!bad)store.set(id,{t:Date.now(),a});return a},
+ async events(){return this.ev??=(await get('https://cloud.culture.tw/frontsite/trans/SearchShowAction.do?method=doFindTypeJ&category=all',40000)).flatMap(e=>(e.showInfo||[]).filter(s=>/新北|[臺台]北市/.test(s.location)).map(s=>({c:+e.category,t:e.title,l:s.location,pl:s.locationName,s:s.time,e:s.endTime,p:s.price||'',u:/^https?:/.test(e.sourceWebPromote)?e.sourceWebPromote:'',lat:+s.latitude||0,lng:+s.longitude||0})))},
  async wiki(q){return(await get('https://zh.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=8&variant=zh-tw&srsearch='+encodeURIComponent(q))).query.search}
 };
 
@@ -224,32 +227,24 @@ function pick(r,rainP){const out=[],no=[];
   out.push({l,m,go,how,arr,s,e,o,lose,c})}
  return{out:out.sort((a,b)=>a.c-b.c).slice(0,3),no:no.sort((a,b)=>a.m-b.m).slice(0,4)}}
 
-/* ---------- 內嵌外部搜尋 ---------- */
-const ENG={m:'Google 地圖',g:'Google',b:'Bing',v:'教學影片',w:'維基百科'};
-const mapU=q=>'https://www.google.com/maps?output=embed&hl=zh-TW&q='+encodeURIComponent(q)+(P?`&ll=${P.lat},${P.lng}&z=16`:'');
-const URLS={m:mapU,g:q=>'https://www.google.com/search?igu=1&hl=zh-TW&q='+encodeURIComponent(q),b:q=>'https://www.bing.com/search?setlang=zh-hant&cc=tw&q='+encodeURIComponent(q),v:q=>'https://www.bing.com/videos/search?setlang=zh-hant&cc=tw&q='+encodeURIComponent(q)};
-const EXT={m:q=>'https://www.google.com/maps/search/'+encodeURIComponent(q)+(P?`/@${P.lat},${P.lng},16z`:''),g:q=>'https://www.google.com/search?q='+encodeURIComponent(q),b:q=>'https://www.bing.com/search?q='+encodeURIComponent(q),v:q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q),w:q=>'https://zh.wikipedia.org/w/index.php?search='+encodeURIComponent(q)};
-const frame=(u,t)=>`<iframe title="${esc(t)}" src="${esc(u)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>`;
-class Box{constructor(el,i){this.el=el;this.e=el.dataset.e||'m';const id='q'+i;el.className='ext';
- el.innerHTML=`<div class="bar"><label for="${id}" style="margin-top:0">在這裡搜尋外部網站</label><form class="row"><input id="${id}" value="${esc(el.dataset.q)}" placeholder="輸入關鍵字"><button class="go">搜尋</button></form><div class="chips">${(el.dataset.c||'').split('|').filter(Boolean).map(c=>`<button type="button" data-k="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="eng" role="group" aria-label="搜尋來源">${Object.entries(ENG).map(([k,v])=>`<button type="button" data-g="${k}">${v}</button>`).join('')}</div></div><div class="res"></div>`;
- this.i=el.querySelector('input');this.r=el.querySelector('.res');el.querySelector('form').onsubmit=e=>{e.preventDefault();this.run()};
- el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){this.i.value=b.dataset.k;this.run()}if(b.dataset.g){this.e=b.dataset.g;this.mark();if(this.i.value.trim())this.run()}};this.mark()}
- mark(){this.el.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===this.e))}
- async run(q){if(q)this.i.value=q;q=this.i.value.trim();if(!q)return;if(DARK.test(q)){show('mind');return}
-  const t=this.tok={},link=`<p class="mut" style="padding:0 12px"><a href="${esc(EXT[this.e](q))}" target="_blank" rel="noopener">沒有顯示？在新分頁開啟</a></p>`;
-  if(this.e==='m'&&!P){this.r.innerHTML=err('先在最上方設定學校或位置，地圖才知道要找哪裡附近。');return}
-  if(this.e!=='w'){this.r.innerHTML=frame(URLS[this.e](q),ENG[this.e]+'：'+q)+link;return}
-  this.r.innerHTML=busy('搜尋維基百科…');try{const a=await api.wiki(q);if(t!==this.tok)return;this.r.innerHTML=`<div class="wiki">${a.map(x=>`<p><a href="https://zh.wikipedia.org/zh-tw/${encodeURIComponent(x.title)}" target="_blank" rel="noopener"><b>${esc(x.title)}</b></a><br>${esc(x.snippet.replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&amp;/g,'&'))}…</p>`).join('')||'找不到條目'}</div>`}catch{this.r.innerHTML=err('維基百科暫時連不上。')+link}}}
-const BX={};document.querySelectorAll('.x').forEach((e,i)=>BX[e.closest('section').id]=new Box(e,i));
+/* ---------- 往外開的連結 ---------- */
+const ln=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+const gmap=(x)=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x)}`;
+const gnear=q=>P?`https://www.google.com/maps/search/${encodeURIComponent(q)}/@${P.lat},${P.lng},16z`:gmap(q+' 新北市');
+const gs=q=>'https://www.google.com/search?q='+encodeURIComponent(q);
+const pname=()=>P&&P.n!=='我的位置'?P.n+' ':'';
+const dir=(to,m)=>`https://www.google.com/maps/dir/?api=1${P?`&origin=${P.lat},${P.lng}`:''}&destination=${encodeURIComponent(to)}&travelmode=${m}`;
+function outs(){document.querySelectorAll('[data-map]').forEach(e=>e.innerHTML=e.dataset.map.split('|').map(q=>ln(gnear(q),q)).join(''));document.querySelectorAll('[data-cheap]').forEach(e=>e.innerHTML=e.dataset.cheap.split('|').map(q=>ln(gs(pname()+'附近 '+q+' 100元以內'),q)).join(''));document.querySelectorAll('[data-school]').forEach(e=>e.innerHTML=ln(gmap(pname()?pname()+'新北市':'新北市 高中'),'查學校電話，請總機轉輔導室'))}
+function pickChips(id,opts,cur,on){const e=$(id);const dr=()=>e.innerHTML=opts.map(o=>`<button aria-pressed="${o===cur}">${o}</button>`).join('');dr();e.onclick=v=>{const b=v.target.closest('button');if(!b)return;cur=b.textContent;dr();on(cur)}}
 
 /* ---------- 分頁 ---------- */
 const TABS={study:'讀書',go:'交通',eat:'吃飯',wx:'天氣',fun:'放鬆',exam:'考試',mind:'心情',find:'搜尋'};
 $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button role="tab" id="t-${k}" aria-controls="${k}">${v}</button>`).join('');
-function show(k){for(const t in TABS){$(t).hidden=t!==k;$('t-'+t).setAttribute('aria-selected',t===k)}if(k==='wx')drawWx();if(k==='go'&&P)drawBike();if(k==='eat'&&P&&!BX.eat.r.innerHTML)BX.eat.run()}
+function show(k){for(const t in TABS){$(t).hidden=t!==k;$('t-'+t).setAttribute('aria-selected',t===k)}if(k==='wx')drawWx();if(k==='go'&&P)drawBike();if(k==='eat')drawEat();if(k==='fun'){drawSp();drawEv()}if(k==='mind'&&!$('chat').innerHTML)talk('start')}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.id.slice(2))};
 
 /* ---------- 位置 ---------- */
-function setP(p){P=p;W=null;store.set('gl-place',p);$('where').textContent='目前位置：'+(p.full?p.full.split(',').slice(0,4).map(x=>x.trim()).join('、'):p.n);if(p.n!=='我的位置')$('place').value=p.n;for(const k in BX)BX[k].r.innerHTML='';$('eatOut').innerHTML=$('routeOut').innerHTML=$('bikeOut').innerHTML='';const c=Object.keys(TABS).find(k=>!$(k).hidden);if(c&&c!=='study')show(c)}
+function setP(p){P=p;W=null;store.set('gl-place',p);$('where').textContent='目前位置：'+(p.full?p.full.split(',').slice(0,4).map(x=>x.trim()).join('、'):p.n);if(p.n!=='我的位置')$('place').value=p.n;FOOD=SPORT=null;outs();$('routeOut').innerHTML=$('bikeOut').innerHTML='';const c=Object.keys(TABS).find(k=>!$(k).hidden);if(c&&c!=='study')show(c)}
 async function setPlace(){const q=$('place').value.trim();if(!q)return false;if(P&&P.n===q)return true;$('where').textContent='尋找「'+q+'」…';try{const g=await api.geo(q);if(!g){$('where').textContent='找不到這個地點，換成完整校名或地址試試。';return false}setP(g);return true}catch{$('where').textContent='地點服務暫時連不上，請稍後再試。';return false}}
 $('set').onclick=async()=>{if(await setPlace())ask()};$('place').onkeydown=e=>{if(e.key==='Enter')$('set').click()};
 $('gps').onclick=()=>{if(!navigator.geolocation){$('where').textContent='這個瀏覽器不支援定位。';return}$('where').textContent='定位中…';navigator.geolocation.getCurrentPosition(g=>{setP({n:'我的位置',lat:g.coords.latitude,lng:g.coords.longitude});ask()},()=>$('where').textContent='沒有取得定位，請改用輸入的。',{timeout:12000})};
@@ -262,49 +257,120 @@ async function ask(){const t=$('say').value.trim();if(DARK.test(t)||SAD.test(t))
  show('study');if(!await setPlace()&&!P){$('studyOut').innerHTML=err('先輸入學校或按「用我的位置」。');return}
  const n=++askN,r=parse(t);$('studyOut').innerHTML=busy('比對開放時間、整修公告和天氣…');const rp=await rainAt(r.date,r.start);if(n!==askN)return;const {out,no}=pick(r,rp??0);
  const cond=[`${r.date.getMonth()+1}/${r.date.getDate()}（${WD[r.date.getDay()]}）${hm(r.start)} 到 ${hm(r.end)}`,r.plug&&'要插座',r.quiet&&'要自修室',r.walk&&'走路',r.near&&'越近越好',r.max&&r.max+' 分鐘內',rp!==null?'降雨機率 '+rp+'%':'當天天氣查不到'].filter(Boolean);
- $('studyOut').innerHTML=`<div class="msg"><b>我理解的是：</b>${esc(cond.join('、'))}</div>`+(out.length?`<div class="list">${out.map((x,i)=>`<div class="it${i?'':' top'}"><h3>${esc(x.l.n)}</h3><p class="big">${x.how} 約 ${x.go} 分鐘</p><ul><li class="ok">可以讀 ${hm(x.s)} 到 ${hm(x.e)}${x.lose?'，'+hm(x.o.b)+' 就關門':''}</li>${x.s>x.arr?`<li>${hm(x.o.a)} 才開門，不用太早到</li>`:''}<li>${x.l.q?'有自修空間'+(x.l.seats?`，共 ${x.l.seats} 席`:''):'官網沒寫有自修室'}</li>${x.l.note?`<li>${esc(x.l.note)}</li>`:''}${r.plug?`<li>${x.l.plug?'官網提到有插座':'官網沒提到插座'}</li>`:''}${x.how==='公車或捷運'?'<li>可能下雨，所以不建議騎車</li>':''}</ul><button data-to="${esc(x.l.n)}" data-w="${x.how}">看怎麼去</button></div>`).join('')}</div>`:err('這個時間附近沒有合適的市立圖書館。可以用下方地圖找自習室，或換個時間。'))+(no.length?`<h3>附近但不推薦</h3><ul>${no.map(x=>`<li><b>${esc(x.l.n)}</b>：<span class="bad">${esc(x.why)}</span></li>`).join('')}</ul>`:'')}
+ $('studyOut').innerHTML=`<div class="msg"><b>我理解的是：</b>${esc(cond.join('、'))}</div>`+(out.length?`<div class="list">${out.map((x,i)=>`<div class="it${i?'':' top'}"><h3>${esc(x.l.n)}</h3><p class="big">${x.how} 約 ${x.go} 分鐘</p><ul><li class="ok">可以讀 ${hm(x.s)} 到 ${hm(x.e)}${x.lose?'，'+hm(x.o.b)+' 就關門':''}</li>${x.s>x.arr?`<li>${hm(x.o.a)} 才開門，不用太早到</li>`:''}<li>${x.l.q?'有自修空間'+(x.l.seats?`，共 ${x.l.seats} 席`:''):'官網沒寫有自修室'}</li>${x.l.note?`<li>${esc(x.l.note)}</li>`:''}${r.plug?`<li>${x.l.plug?'官網提到有插座':'官網沒提到插座'}</li>`:''}${x.how==='公車或捷運'?'<li>可能下雨，所以不建議騎車</li>':''}</ul>${ln(dir("新北市立圖書館 "+x.l.n,{走路:"walking",YouBike:"bicycling"}[x.how]||"transit"),"Google 地圖路線")}<button data-to="${esc(x.l.n)}">看 YouBike</button></div>`).join('')}</div>`:err('這個時間附近沒有合適的市立圖書館。可以用下方按鈕找自習室，或換個時間。'))+(no.length?`<h3>附近但不推薦</h3><ul>${no.map(x=>`<li><b>${esc(x.l.n)}</b>：<span class="bad">${esc(x.why)}</span></li>`).join('')}</ul>`:'')}
 $('ask').onclick=ask;$('say').onkeydown=e=>{if(e.key==='Enter')ask()};
 const EG=['5 點放學，想讀到 8 點','要插座，20 分鐘內','星期六早上 9 點讀到下午 3 點'];$('eg').innerHTML=EG.map(x=>`<button>${x}</button>`).join('');$('eg').onclick=e=>{if(e.target.tagName==='BUTTON'){$('say').value=e.target.textContent;ask()}};
-$('studyOut').onclick=e=>{const b=e.target.closest('[data-to]');if(!b)return;const l=LIBS.find(x=>x.n===b.dataset.to);D={n:l.n,lat:l.lat,lng:l.lng};$('dest').value='新北市立圖書館'+l.n;mode={走路:'w',YouBike:'b'}[b.dataset.w]||'r';show('go');route(true)};
+$('studyOut').onclick=e=>{const b=e.target.closest('[data-to]');if(!b)return;const l=LIBS.find(x=>x.n===b.dataset.to);D={n:l.n,lat:l.lat,lng:l.lng};$('dest').value='新北市立圖書館'+l.n;show('go');route(true)};
 
 /* ---------- 交通 ---------- */
-let D=null;const MODE={r:'公車捷運',w:'走路',b:'騎車'};
-const markM=()=>$('modes').innerHTML=Object.entries(MODE).map(([k,v])=>`<button data-m="${k}" aria-pressed="${k===mode}" ${k===mode?'style="background:var(--deep);color:#fff"':''}>${v}</button>`).join('');markM();
-$('modes').onclick=e=>{const m=e.target.dataset.m;if(m){mode=m;markM();if($('dest').value.trim())route(!!D)}};
-async function route(known){markM();const q=$('dest').value.trim();if(!P){$('routeOut').innerHTML=err('先在最上方設定出發位置。');return}if(!q)return;if(!known){D=null;try{D=await api.geo(q)}catch{}}
- const to=D?`${D.lat},${D.lng}`:q;$('routeOut').innerHTML=`<div class="ext">${frame(`https://www.google.com/maps?output=embed&hl=zh-TW&saddr=${P.lat},${P.lng}&daddr=${encodeURIComponent(to)}&dirflg=${mode}`,'路線規劃')}</div><p class="mut"><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${P.lat},${P.lng}&destination=${encodeURIComponent(to)}&travelmode=${{r:'transit',w:'walking',b:'bicycling'}[mode]}">在 Google 地圖看票價和班次</a></p>`;drawBike()}
+let D=null;
+async function route(known){const q=$('dest').value.trim();if(!P){$('routeOut').innerHTML=err('先在最上方設定出發位置。');return}if(!q)return;if(!known){D=null;$('routeOut').innerHTML=busy('尋找地點…');try{D=await api.geo(q)}catch{}}
+ const to=D?`${D.lat},${D.lng}`:q,m=D?dist(P,D)*1.3:0;$('routeOut').innerHTML=(D?'':err('沒有找到確切位置，交給 Google 地圖找找看。'))+`<div class="list">${[['公車捷運','transit',m&&Math.round(m/250)+12],['走路','walking',m&&Math.max(1,Math.round(m/75))],['騎車','bicycling',m&&Math.round(m/200)+4]].map(([n,k,t])=>`<div class="it"><h3>${n}</h3>${t?`<p class="big">約 ${t} 分鐘</p><p class="mut">依距離估算</p>`:''}${ln(dir(to,k),k==='transit'?'Google 地圖看班次和票價':'Google 地圖路線')}</div>`).join('')}</div>`;drawBike()}
 $('route').onclick=()=>route();$('dest').onkeydown=e=>{if(e.key==='Enter')route()};$('dest').oninput=()=>D=null;
 async function drawBike(){if(!P)return;if(!api.bikes)$('bikeOut').innerHTML=busy('讀取 YouBike 車數…');try{const a=await api.bike(),near=(p,k)=>a.filter(s=>s.on).map(s=>({...s,m:dist(p,s)})).filter(s=>s.m<1200).sort((x,y)=>x.m-y.m).slice(0,k);
  const li=(s,f)=>`<div class="it"><h3>${esc(s.n)}</h3><p class="big ${s[f]?'ok':'bad'}">${f==='b'?'可借 '+s.b+' 輛':'可還 '+s.e+' 位'}</p><p class="mut">走路約 ${Math.max(1,Math.round(s.m*1.3/75))} 分鐘，${f==='b'?'空位 '+s.e:'車輛 '+s.b}，${esc(String(s.t).slice(11,16))} 更新</p></div>`;
  const A=near(P,4),B=D?near(D,3):[];$('bikeOut').innerHTML=`<h3 style="margin-top:20px">在你附近借車</h3><div class="list">${A.map(s=>li(s,'b')).join('')||'1 公里內沒有站點'}</div>`+(D?`<h3>在目的地還車</h3><div class="list">${B.map(s=>li(s,'e')).join('')||'1 公里內沒有站點'}</div>`:'')}catch{$('bikeOut').innerHTML=err('YouBike 資料暫時連不上，請改看官方 App。')}}
 
 /* ---------- 吃飯 ---------- */
-$('eatBtn').onclick=async()=>{if(!P){$('eatOut').innerHTML=err('先在最上方設定位置。');return}$('eatOut').innerHTML=busy('載入附近店家，約需 10 秒…');try{const a=(await api.food(P)).map(x=>({...x,w:Math.max(1,Math.round(dist(P,x)*1.3/75))})).filter(x=>x.w<=12).sort((x,y)=>x.w-y.w).slice(0,24);$('eatOut').innerHTML=a.length?`<p class="mut">由 OpenStreetMap 志工維護，可能不完整或過期。</p><div class="list">${a.map(x=>`<div class="it"><h3>${esc(x.n)}</h3><p>走路約 ${x.w} 分鐘</p>${[x.a,x.tel,x.h].filter(Boolean).map(v=>`<p class="mut">${esc(v)}</p>`).join('')}<button data-f="${esc(x.n)}">看價格和評價</button></div>`).join('')}</div>`:busy('這附近沒有登錄店家，請用上方地圖搜尋。')}catch{$('eatOut').innerHTML=err('店家清單暫時連不上，請用上方地圖搜尋。')}};
-$('eatOut').onclick=e=>{const f=e.target.dataset.f;if(f){BX.eat.e='m';BX.eat.mark();BX.eat.run(f);BX.eat.el.scrollIntoView()}};
+const KIND=[['速食',/麥當勞|肯德基|摩斯|漢堡王|吉野家|subway|頂呱呱|すき家|sukiya|拿坡里/i],['素食',/素|蔬食/],['水餃',/餃|鍋貼|包子|小籠|湯包/],['早餐',/早餐|早點|豆漿|早午餐|美而美|美芝城|吐司|飯糰|蛋餅/],['小吃',/小吃|滷味|羹|粥|肉圓|臭豆腐|鹹酥雞|雞排|涼麵|肉粽|蚵仔|米糕|碗粿|炒花枝|豆花/],['便當',/便當|飯盒|餐盒|快餐|自助餐|燒臘|雞腿|排骨|食堂|簡餐|滷肉飯|魯肉飯|雞肉飯|炒飯|燴飯|池上/],['麵',/麵|米粉|粄條|冬粉|河粉/]],DEAR=/牛排|燒肉|燒烤|鍋|酒|bar\b|飯店|壽喜|鐵板|海鮮|熱炒|會館|拉麵|義式|義大利|餐廳$|王品|西堤|料理/i;
+const kindOf=x=>{const h=KIND.find(k=>k[1].test(x.n));return h&&(h[0]==='水餃'||h[0]==='速食'||!DEAR.test(x.n))?h[0]:'其他'};
+let eatK='全部';pickChips('eatF',['全部','便當','麵','水餃','小吃','早餐','素食','速食','其他'],eatK,k=>{eatK=k;listEat()});
+const noted=n=>notes.filter(x=>x.s===n).sort((a,b)=>a.p-b.p)[0];
+function listEat(more){if(!FOOD)return;const a=FOOD.filter(x=>/^(restaurant|fast_food|food_court|cafe)$/.test(x.k)).map(x=>({...x,w:Math.max(1,Math.round(dist(P,x)*1.3/75)),t:kindOf(x),m:noted(x.n)})).filter(x=>x.w<=12&&!(x.m&&x.m.p>100)&&(eatK==='全部'?x.t!=='其他':x.t===eatK)).sort((x,y)=>!!y.m-!!x.m||x.w-y.w).slice(0,24);
+ $('eatOut').innerHTML=(more?busy('還在找更多店家…'):'')+(a.length?`<div class="list">${a.map(x=>`<div class="it"><h3>${esc(x.n)}</h3><p>走路約 ${x.w} 分鐘</p><p class="mut">${x.t}${x.m?'':'，價格未確認'}</p>${x.m?`<p class="ok">我記的：${esc(x.m.i)} ${esc(x.m.p)} 元</p>`:''}${x.h?`<p class="mut">${esc(x.h)}</p>`:''}${ln(gmap(x.n+' '+x.lat.toFixed(4)+','+x.lng.toFixed(4)),'Google 地圖看價格')}<button data-f="${esc(x.n)}">記價格</button></div>`).join('')}</div>`:more?'':busy('這一類附近沒有登錄店家，換一類，或用下方按鈕找。'))}
+async function drawEat(){if(!P||FOOD)return;const p=P;FOOD=[];$('eatOut').innerHTML=busy('尋找走路 10 分鐘內的店家…');try{const a=await api.near('food',[['[restaurant]',.004],['[fast_food]',.009],['[restaurant]',.009],['便當',.009],['麵',.009],['早餐',.009]],p,x=>{if(P===p){FOOD=x;listEat(true)}});if(P===p){FOOD=a;listEat()}}catch{if(P===p){FOOD=null;$('eatOut').innerHTML=err('店家清單暫時連不上，請用下方按鈕找。')}}}
+$('eatOut').onclick=e=>{const f=e.target.dataset.f;if(f){$('noteBox').open=true;$('nS').value=f;$('nI').focus()}};
 let notes=store.get('gl-notes')||[];function drawN(){$('notes').innerHTML=notes.length?`<table><tr><th>店家</th><th>餐點</th><th>價格</th><th>日期</th><th></th></tr>${notes.map((n,i)=>`<tr><td>${esc(n.s)}</td><td>${esc(n.i)}</td><td>${esc(n.p)} 元</td><td>${esc(n.d)}</td><td><button data-x="${i}">刪除</button></td></tr>`).join('')}</table>`:''}drawN();
-$('nAdd').onclick=()=>{const s=$('nS').value.trim(),p=$('nP').value;if(!s||!p){$(s?'nP':'nS').focus();return}notes.unshift({s,i:$('nI').value.trim(),p:+p,d:ymd(new Date())});store.set('gl-notes',notes);$('nS').value=$('nI').value=$('nP').value='';drawN()};
-$('notes').onclick=e=>{if(e.target.dataset.x){notes.splice(+e.target.dataset.x,1);store.set('gl-notes',notes);drawN()}};
+$('nAdd').onclick=()=>{const s=$('nS').value.trim(),p=$('nP').value;if(!s||!p){$(s?'nP':'nS').focus();return}notes.unshift({s,i:$('nI').value.trim(),p:+p,d:ymd(new Date())});store.set('gl-notes',notes);$('nS').value=$('nI').value=$('nP').value='';drawN();listEat()};
+$('notes').onclick=e=>{if(e.target.dataset.x){notes.splice(+e.target.dataset.x,1);store.set('gl-notes',notes);drawN();listEat()}};
 
 /* ---------- 天氣 ---------- */
 const code=c=>c===0?'晴':c<3?'晴時多雲':c===3?'陰':c<50?'霧':c<60?'毛毛雨':c<70?'雨':c<80?'雪':c<83?'陣雨':'雷雨';
-async function drawWx(){if(!P)return;$('wxOut').innerHTML=busy('讀取預報…');try{const d=(await wx()).daily,p=d.precipitation_probability_max[0],lo=d.temperature_2m_min[0];$('wxOut').innerHTML=`<div class="msg"><b>今天：</b>${p>=60?'記得帶傘，提早 10 分鐘出門，改搭車比較穩。':p>=30?'可能下雨，帶把折傘。':'不太會下雨，可以走路或騎車。'}${lo<15?'早晚偏冷，多帶一件外套。':''}</div><div class="wx">${d.time.map((t,i)=>{const x=new Date(t+'T00:00');return`<div class="${d.precipitation_probability_max[i]>=50?'r':''}"><b>${i?`${x.getMonth()+1}/${x.getDate()}（${WD[x.getDay()]}）`:'今天'}</b><p>${code(d.weather_code[i])}</p><p class="big">${Math.round(d.temperature_2m_max[i])}°</p><p class="mut">最低 ${Math.round(d.temperature_2m_min[i])}°</p><p>雨 ${d.precipitation_probability_max[i]}%</p></div>`}).join('')}</div>`}catch{$('wxOut').innerHTML=err('天氣暫時連不上，請看下方氣象署連結。')}}
+function trip(w,id,name){const n=new Date(),[h,m]=($(id).value||'07:00').split(':').map(Number),d=new Date(n);if(n.getHours()*60+n.getMinutes()>h*60+m)d.setDate(d.getDate()+1);const i=w.hourly.time.indexOf(ymd(d)+'T'+String(h).padStart(2,'0')+':00');if(i<0)return'';const r=w.hourly.precipitation_probability[i],t=Math.round(w.hourly.temperature_2m[i]);return`<div class="it${r>=50?' top':''}"><h3>${ymd(d)===ymd(n)?'今天':'明天'}${name} ${$(id).value}</h3><p class="big">${r>=60?'帶傘，改搭車':r>=30?'帶把折傘':'走路或騎車都可以'}</p><p>降雨機率 ${r}%，${t}°</p>${r>=60?'<p class="mut">提早 10 分鐘出門比較保險</p>':''}${t<15?'<p class="mut">偏冷，多帶一件外套</p>':''}</div>`}
+$('tA').onchange=$('tB').onchange=()=>{store.set('gl-time',[$('tA').value,$('tB').value]);drawWx()};{const t=store.get('gl-time');if(t){$('tA').value=t[0]||'07:00';$('tB').value=t[1]||'17:00'}}
+async function drawWx(){if(!P)return;$('wxOut').innerHTML=busy('讀取預報…');try{const w=await wx(),d=w.daily,z=0;$('wxOut').innerHTML=`<div class="list">${trip(w,'tA','上學')}${trip(w,'tB','放學')}</div><div class="wx">${d.time.map((t,i)=>{const x=new Date(t+'T00:00');return`<div class="${d.precipitation_probability_max[i]>=50?'r':''}"><b>${i?`${x.getMonth()+1}/${x.getDate()}（${WD[x.getDay()]}）`:'今天'}</b><p>${code(d.weather_code[i])}</p><p class="big">${Math.round(d.temperature_2m_max[i])}°</p><p class="mut">最低 ${Math.round(d.temperature_2m_min[i])}°</p><p>雨 ${d.precipitation_probability_max[i]}%</p></div>`}).join('')}</div>`}catch{$('wxOut').innerHTML=err('天氣暫時連不上，請看下方氣象署連結。')}}
 
 /* ---------- 放鬆 ---------- */
-$('funBtn').onclick=async()=>{$('funOut').innerHTML=busy('讀取藝文活動，資料較大請稍候…');let rain=null;try{if(P)rain=(await wx()).daily.precipitation_probability_max[0]}catch{}
- const solo=$('fN').selectedIndex;$('funTip').innerHTML=`<div class="msg">${rain>=50?'今天可能下雨，先看室內的展覽或電影。':'天氣還可以的話，公園或河濱不用花錢。'}${['一個人可以看展或散步。','兩三個人適合看電影或打球。','一群人先確認場地和訂位。'][solo]}</div>`;
- try{const n=new Date(),end=new Date(+n+$('fDay').value*864e5),d=s=>new Date(String(s).replace(/\//g,'-').replace(' ','T'));const seen=new Set();const a=(await api.events()).filter(e=>d(e.e||e.s)>=n&&d(e.s)<=end&&(!$('fFree').value||/免費|自由入場|免票/.test(e.p))).map(e=>({...e,m:P&&e.lat?dist(P,e):9e6,x:d(e.s)})).sort((a,b)=>P?a.m-b.m||a.x-b.x:a.x-b.x).filter(e=>!seen.has(e.t)&&seen.add(e.t)).slice(0,18);
- $('funOut').innerHTML=a.length?`<div class="list">${a.map(e=>`<div class="it"><h3>${esc(e.t)}</h3><p>${esc(String(e.s).slice(5,16))}${e.e&&e.e.slice(0,10)!==e.s.slice(0,10)?' 起，到 '+esc(e.e.slice(5,10)):''}</p><p class="mut">${esc(e.pl)}${e.m<9e6?'，距離約 '+(e.m/1000).toFixed(1)+' 公里':''}</p><p class="mut">${esc(e.p.slice(0,60)||'票價未標示')}</p>${e.u?`<a href="${esc(e.u)}" target="_blank" rel="noopener">活動網頁</a>`:''}</div>`).join('')}</div>`:busy('沒有符合條件的活動，放寬條件試試。')}catch{$('funOut').innerHTML=err('活動資料暫時連不上，請用下方搜尋。')}};
+const CEN=`板橋國民運動中心|25.0227|121.4578
+新莊國民運動中心|25.0396|121.4482
+三重國民運動中心|25.0546|121.4880
+中和國民運動中心|24.9940|121.4885
+永和國民運動中心|25.0032|121.5241
+新店國民運動中心|24.9671|121.5424
+土城國民運動中心|24.9856|121.4572
+淡水國民運動中心|25.1873|121.4425
+蘆洲國民運動中心|25.0911|121.4620
+汐止國民運動中心|25.0652|121.6572
+樹林國民運動中心|25.0045|121.4237
+三鶯國民運動中心|24.9371|121.3690
+泰山國民運動中心|25.0557|121.4348
+林口國民運動中心|25.0864|121.3805
+五股國民運動中心|25.0951|121.4484
+鶯歌國民運動中心|24.9513|121.3577
+板橋光復國民運動中心|25.0167|121.4829|試營運免費到 1/3`.split('\n').map(l=>{const [n,a,o,x]=l.split('|');return{n,lat:+a,lng:+o,t:'運動中心',x:x||''}});
+const SPT=x=>/籃球/.test(x.n)||/basketball/.test(x.sp)?'球場':/羽球|網球|桌球|棒球|足球|球場|球館/.test(x.n)?'球場':/游泳|泳池/.test(x.n)||x.k==='swimming_pool'?'游泳':/運動中心|體育館|健身/.test(x.n)?'運動中心':x.k==='park'||/公園|河濱|步道/.test(x.n)?'公園':'';
+let spK='全部',spRain=null;pickChips('spF',['全部','運動中心','球場','游泳','公園'],spK,k=>{spK=k;listSp()});
+function listSp(more){if(!P||!SPORT)return;const wet=spRain>=50,solo=$('fN').selectedIndex,free=$('fFree').value==='0',today=ymd(new Date());
+ const w=x=>x.m+(wet&&['公園','球場'].includes(x.t)?4000:0)+(solo===0&&x.t==='球場'?800:0)+(solo===2&&x.t==='球場'?-1200:0)+(x.t==='運動中心'?-1500:0);
+ const seen=new Set(),all=CEN.concat(SPORT.filter(x=>!/bicycle|bus|parking|school|assembly|station|shop/.test(x.k)).map(x=>({...x,t:SPT(x)}))).filter(x=>{const k=x.n.length<5?x.n+x.lat.toFixed(2)+x.lng.toFixed(2):x.n;return x.t&&!seen.has(k)&&seen.add(k)}).map(x=>({...x,m:dist(P,x)})).filter(x=>x.m<(x.t==='運動中心'||spK===x.t?8000:2500)&&(spK==='全部'||x.t===spK)&&!(free&&(x.t==='游泳'||x.t==='球場'&&!/^籃球場$/.test(x.n)||x.t==='運動中心'&&!(x.x&&today<='2027-01-03')))).sort((a,b)=>w(a)-w(b));
+ const cnt={},a=spK==='全部'?all.filter(x=>(cnt[x.t]=(cnt[x.t]||0)+1)<=3).slice(0,9):all.slice(0,12);
+ $('spOut').innerHTML=(more?busy('還在找球場和公園…'):'')+(a.length?`<div class="list">${a.map(x=>`<div class="it"><h3>${esc(x.n)}</h3><p>${{運動中心:'游泳、健身、球類',球場:'打球',游泳:'游泳',公園:'散步、慢跑'}[x.t]}</p><p class="mut">距離約 ${(x.m/1000).toFixed(1)} 公里</p><p class="mut">${x.x&&today<='2027-01-03'?esc(x.x):{公園:'免費',球場:'費用看場地',游泳:'費用看場館',運動中心:'費用看場館公告'}[x.t]}</p>${ln(gmap(x.n+(x.t==='公園'||x.t==='球場'?' '+x.lat.toFixed(4)+','+x.lng.toFixed(4):' 新北市')),'Google 地圖')}</div>`).join('')}</div>`:busy('附近沒有這一類，換一類試試。'))}
+async function drawSp(){if(!P||SPORT)return;const p=P;SPORT=[];spRain=null;try{spRain=(await wx()).daily.precipitation_probability_max[0]}catch{}tip();listSp(true);let a=[];try{a=await api.near('sport',[['[park]',.012],['籃球場',.02],['羽球',.03],['游泳池',.03]],p,x=>{if(P===p){SPORT=x;listSp(true)}})}catch{}if(P===p){SPORT=a;listSp()}}
+function tip(){$('funTip').innerHTML=`<div class="msg">${spRain>=50?'今天可能下雨，室內場館排在前面。':'今天不太會下大雨，戶外也可以。'}${['一個人適合游泳、慢跑或看展。','兩三個人可以打羽球或看表演。','一群人適合打球，先確認場地能不能預約。'][$('fN').selectedIndex]}</div>`}
+const CAT={1:'音樂',2:'戲劇',3:'舞蹈',6:'展覽',8:'電影',17:'演唱會'};let evK='全部';pickChips('evF',['全部','音樂','戲劇','舞蹈','展覽','電影','演唱會'],evK,k=>{evK=k;drawEv()});
+const pd=s=>new Date(String(s).replace(/\//g,'-').replace(' ','T'));
+const low=p=>{if(/免費|自由入場|免票/.test(p))return 0;const n=p.split(/[;；]/).filter(x=>!/團體|兒童|殘|身心|敬老|策略|堂課/.test(x)).join(';').match(/\d[\d,]*/g);return n?Math.min(...n.map(x=>+x.replace(/,/g,''))):null};
+let evN=0;async function drawEv(){const n=++evN;if(!api.ev)$('funOut').innerHTML=busy('讀取藝文節目…');try{const all=await api.events();if(n!==evN)return;const now=new Date(),end=new Date(+now+$('fDay').value*864e5),bud=$('fFree').value,seen=new Set();
+ const a=all.filter(e=>CAT[e.c]&&(evK==='全部'||CAT[e.c]===evK)).map(e=>({...e,x:pd(e.s),y:pd(e.e||e.s),lo:low(e.p),m:P&&e.lat?dist(P,e):9e6})).filter(e=>{const long=e.y-e.x>864e5;return e.x<=end&&(long?e.y>now:e.x>now)&&(bud===''||e.lo!==null&&e.lo<=+bud)}).sort((p,q)=>/親子|寶寶|兒童/.test(p.t)-/親子|寶寶|兒童/.test(q.t)||(P?Math.round(p.m/3000)-Math.round(q.m/3000):0)||p.x-q.x).filter(e=>!seen.has(e.t)&&seen.add(e.t)).slice(0,18);
+ $('funOut').innerHTML=a.length?`<div class="list">${a.map(e=>`<div class="it"><h3>${esc(e.t)}</h3><p>${e.x<now?'展到 '+esc(e.e.slice(5,10)):esc(String(e.s).slice(5,16))}</p><p class="mut">${esc(e.pl)}${e.m<9e6?'，距離約 '+(e.m/1000).toFixed(1)+' 公里':''}</p><p class="mut">${e.lo===0?'免費':e.lo?'票價 '+e.lo+' 元起':'票價未標示'}</p><span class="tag">${CAT[e.c]}</span><span class="tag">${e.c===8?'國片可用文化幣':'文化幣可能可用'}</span><p>${e.u?ln(e.u,'活動網頁'):''}${ln(gmap(e.pl+' '+e.l),'Google 地圖')}</p></div>`).join('')}</div>`:busy(bud===''?'這段時間沒有這類節目，換一類或拉長時間。':'很多節目沒有標票價，所以篩不出來。改成「不限預算」看看。')}catch{if(n===evN)$('funOut').innerHTML=err('節目資料暫時連不上，請稍後再試。')}}
+$('fDay').onchange=$('fFree').onchange=()=>{listSp();drawEv()};$('fN').onchange=()=>{tip();listSp()};
+
+/* ---------- 心情引導對話 ---------- */
+const TALK={
+start:['嗨，今天過得怎麼樣？',[['考差了','exam'],['和爸媽吵架','home'],['和朋友鬧翻','friend'],['好累','tired'],['說不上來','unsure'],['我想傷害自己','danger']]],
+exam:['考不好真的會很難受，尤其是你有準備的時候。一次成績說的是這次的結果，不是你這個人。現在最煩的是哪一個？',[['怕爸媽失望','parents'],['覺得自己很笨','stupid'],['不知道接下來怎麼辦','next'],['我想傷害自己','danger']]],
+parents:['會怕他們失望，代表你很在意他們。你可以先說感受，再說成績，例如：「我這次考得不好，自己也很難過，想先跟你說。」',[['我說不出口','cant'],['好一點了','better'],['還是很難受','stay']]],
+stupid:['這句話聽起來很重。你願意說說看，平常會這樣講一個考差的朋友嗎？你也值得被那樣溫和地對待。',[['好一點了','better'],['還是很難受','stay']]],
+next:['先不用想整個學期。等心情穩一點，選一題錯題弄懂就好。「考試」那頁可以幫你把剩下的時間排好。',[['好一點了','better'],['還是很難受','stay']]],
+home:['和家裡的人吵架特別累，因為還是得待在同一個屋簷下。你現在在家安全嗎？',[['安全，只是很悶','homesafe'],['我覺得不安全','unsafe']]],
+homesafe:['可以先給彼此一點時間，不用今晚就講清楚。等比較平靜，再挑一件最想讓他們知道的事說。',[['我說不出口','cant'],['好一點了','better'],['還是很難受','stay']]],
+unsafe:['謝謝你說出來。你的安全最重要。有立即危險請打 110。也可以打 113 保護專線，24 小時都有人接。明天到學校，請找一位你信任的老師。',[['回到開頭','start']]],
+friend:['和在意的人鬧翻，心裡會一直掛著。現在比較想要什麼？',[['想和好','makeup'],['想先靜一靜','quiet'],['我被排擠或欺負','bully']]],
+makeup:['可以從一句簡單的話開始：「那天的事我一直在想，你願意聊聊嗎？」對方需要時間也沒關係。',[['好一點了','better'],['還是很難受','stay']]],
+bully:['被這樣對待不是你的錯，也不用自己扛。請告訴導師、輔導老師或爸媽。有訊息或照片的話先留著。',[['我不敢說','cant'],['還是很難受','stay']]],
+tired:['聽起來你撐了一段時間了。今天可以先少做一件事，休息不是偷懶。這種累持續多久了？',[['這幾天而已','quiet'],['好幾個星期了','long']]],
+long:['累了這麼久，很值得找人幫忙看看，不用等到更嚴重。輔導老師可以陪你一起想，也能和你談要不要看醫生。',[['我不敢說','cant'],['還是很難受','stay']]],
+unsure:['說不上來也沒關係，不一定要有原因才可以難過。現在比較想要哪一種？',[['想安靜一下','quiet'],['想有人陪','stay'],['我想傷害自己','danger']]],
+quiet:['那就先安靜一下。你可以到「讀書」那頁找一間圖書館坐坐，或在「放鬆」找附近的公園走走。',[['好一點了','better'],['還是很難受','stay']]],
+cant:['說不出口很正常。可以把這句話傳給一個你信任的大人：「我最近不太好，你有空聽我說嗎？」這樣就夠了。',[['好一點了','better'],['還是很難受','stay']]],
+stay:['謝謝你告訴我還是很難受。這個頁面能做的有限，你值得有一個真的人聽你說。可以現在打 1925，24 小時、免付費，或傳訊息請信任的大人陪你。你有想傷害自己嗎？',[['有','danger'],['沒有，只是很難過','call']]],
+call:['好，謝謝你讓我知道。打 1925 時可以直接說「我很難過，想找人說話」。明天也可以走進輔導室說同一句話。',[['回到開頭','start']]],
+danger:['謝謝你願意說出來，這很不容易。請現在就打 1925，24 小時都有人接。已經受傷或有立即危險，請打 119。先不要一個人待著，請身邊的大人過來陪你，把可能傷到你的東西交給他們。',[['回到開頭','start']]],
+better:['太好了，謝謝你花時間照顧自己。之後又難受的話，隨時可以回來，也可以找信任的人說。',[['回到開頭','start']]]};
+function talk(k,said){if(k==='start')$('chat').innerHTML='';if(said&&k!=='start')$('chat').insertAdjacentHTML('beforeend',`<p class="u">${said}</p>`);$('chat').insertAdjacentHTML('beforeend',`<p class="b">${TALK[k][0].replace(/(?<!\d)(1925|119|110|113)(?!\d)/g,'<a href="tel:$1">$1</a>')}</p>`);$('say2').innerHTML=TALK[k][1].map(([t,n])=>`<button data-n="${n}">${t}</button>`).join('')}
+$('say2').onclick=e=>{const b=e.target.closest('button');if(b)talk(b.dataset.n,b.textContent)};
+
+/* ---------- 搜尋 ---------- */
+function drawF(){const q=$('fq').value.trim();$('fOut').innerHTML=!q?'':DARK.test(q)?'<button id="toMind">先看看心情頁</button>':ln(gs(q),'Google')+ln(gnear(q),'Google 地圖')+ln('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'YouTube')+ln('https://zh.wikipedia.org/w/index.php?search='+encodeURIComponent(q),'維基百科')}
+$('fq').oninput=drawF;$('fOut').onclick=e=>{if(e.target.id==='toMind')show('mind')};
 
 /* ---------- 考試 ---------- */
-const OFF=[['大考中心：學測歷年試題、答案、評分原則','https://www.ceec.edu.tw/xmfile?xsmsid=0J052424829869345634'],['大考中心：分科測驗歷年試題','https://www.ceec.edu.tw/xmfile?xsmsid=0J052427633128416650'],['教育部因材網：診斷弱點與教學影片','https://adl.edu.tw/'],['均一教育平台：免費課程與練習','https://www.junyiacademy.org/']];
-$('offi').innerHTML=OFF.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('');
+const OFF=[['教育部因材網','診斷弱點，看教學影片','https://adl.edu.tw/'],['均一教育平台','免費課程與練習題','https://www.junyiacademy.org/']];
+$('offi').innerHTML=OFF.map(([t,d,u])=>`<div class="it"><h3>${t}</h3><p>${d}</p><p class="mut">免費</p>${ln(u,'前往網站')}</div>`).join('');
+const FP='https://www.ceec.edu.tw/files/file_pool/1/',PAST={國綜:['0q054337448417166461/01-115學測國綜試卷','0q040596675162309932/01-115學測國語文綜合能力測驗答案','0q054334089673796864/115學測國文考科(國綜)非選擇題參考答案與評分原則'],國寫:['0q054338512775247597/07-115學測國寫試卷','','0q054334768025403359/115學測國文考科(國寫)非選擇題評分原則'],英文:['0q054532302653501476/02-115學測英文試卷','0q040594609847120321/02-115學測英文答案','0q054335046832331817/115學測英文考科非選擇題參考答案與評分原則'],數學A:['0q054344158947111283/03-115學測數學a試卷','0q040592802409726233/03-115學測數學a答案','0q054335289912664889/115學測數學a考科非選擇題參考答案與評分原則'],數學B:['0q054533256912682493/04-115學測數學b試卷','0q040592403413040721/04-115學測數學b答案','0q054335782082987960/115學測數學b考科非選擇題參考答案與評分原則'],社會:['0q054534130270752519/05-115學測社會試卷','0q040582211712162219/05-115學測社會答案','0q054335965162309932/115學測社會考科非選擇題參考答案與評分原則'],自然:['0q054346117821958325/06-115學測自然試卷','0q040579122726476606/06-115學測自然答案','0q054336274158996445/115學測自然考科非選擇題參考答案與評分原則']};
+const SUB={國文:['國綜','國寫'],英文:['英文'],數學:['數學A','數學B'],物理:['自然'],化學:['自然'],生物:['自然'],地球科學:['自然'],歷史:['社會'],地理:['社會'],公民:['社會']};
+const fp=x=>FP+x.split('/').map(encodeURIComponent).join('/')+'.pdf';
+function drawPast(){const s=$('eS').value,w=$('eW').value.trim();$('past').innerHTML=`<div class="list">${SUB[s].map(k=>`<div class="it"><h3>115 學測 ${k}</h3><p class="mut">大考中心官方 PDF</p>${['試題','答案','評分原則'].map((t,i)=>PAST[k][i]?ln(fp(PAST[k][i]),t):'').join('')}</div>`).join('')}<div class="it"><h3>更多年份</h3><p class="mut">83 到 115 學年度</p>${ln('https://www.ceec.edu.tw/xmfile?xsmsid=0J052424829869345634','學測歷年試題')}${ln('https://www.ceec.edu.tw/xmfile?xsmsid=0J052427633128416650','分科測驗歷年試題')}</div><div class="it"><h3>${esc(s)}${w?'：'+esc(w):''}教學影片</h3><p class="mut">開新分頁到 YouTube</p>${ln('https://www.youtube.com/results?search_query='+encodeURIComponent(`高中 ${s} ${w} 教學`.replace(/\s+/g,' ')),'找影片')}</div></div>`}
+$('eS').onchange=drawPast;$('eW').oninput=drawPast;drawPast();
 $('eD').value=$('eX').value;$('eX').onchange=()=>{$('eD').value=$('eX').value;if(!$('eX').value)$('eD').focus()};$('eD').onchange=()=>{$('eX').value=[...$('eX').options].some(o=>o.value===$('eD').value)?$('eD').value:''};
 function plan(n,min){if(n<1)return[];if(n===1)return[[1,1,'看錯題和重點，不做新題，準時睡覺']];if(n<=3)return[[1,n-1,'只補一個最常錯的觀念，每天做 5 題'],[n,n,'看錯題，準備文具，早點睡']];const a=Math.max(1,Math.round((n-1)*.4)),b=Math.max(1,Math.round((n-1)*.4)),c=n-1-a-b,o=[[1,a,'補弱點：先看影片或課本，再做基本題'],[a+1,a+b,'做歷屆試題，計時作答，記下錯因']];if(c>0)o.push([a+b+1,n-1,'訂正錯題，只重做錯的']);o.push([n,n,'看錯題，準備文具，早點睡']);return o}
+const done=store.get('gl-done')||{};$('planOut').onchange=e=>{const c=e.target.dataset.c;if(c){done[c]=e.target.checked;store.set('gl-done',done)}};
 $('plan').onclick=()=>{const [y,m,d]=$('eD').value.split('-').map(Number);if(!y){$('planOut').innerHTML=err('請選考試日期。');return}const t=new Date();t.setHours(0,0,0,0);const n=Math.round((new Date(y,m-1,d)-t)/864e5),min=Math.max(10,+$('eM').value||60),s=$('eS').value,w=$('eW').value.trim();if(n<1){$('planOut').innerHTML=err('考試日期要在今天之後。');return}
- const f=k=>{const x=new Date(t);x.setDate(x.getDate()+k-1);return`${x.getMonth()+1}/${x.getDate()}`};$('planOut').innerHTML=`<p class="big" style="margin-top:16px">距離考試 ${n} 天，${esc(s)}總共約 ${Math.round(n*min/60*10)/10} 小時</p><table><tr><th>日期</th><th>做什麼</th></tr>${plan(n,min).map(([a,b,x])=>`<tr><td>${f(a)}${b>a?'–'+f(b):''}</td><td>${esc(x)}</td></tr>`).join('')}</table>`;BX.exam.e='v';BX.exam.mark();BX.exam.run(`高中${s} ${w} 教學`.replace(/\s+/g,' '))};
+ const f=k=>{const x=new Date(t);x.setDate(x.getDate()+k-1);return`${x.getMonth()+1}/${x.getDate()}`};$('planOut').innerHTML=`<p class="big" style="margin-top:16px">距離考試 ${n} 天，${esc(s)}總共約 ${Math.round(n*min/60*10)/10} 小時</p><table><tr><th>完成</th><th>日期</th><th>做什麼</th></tr>${plan(n,min).map(([a,b,x],i)=>`<tr><td><input type="checkbox" class="chk" data-c="${esc(s+$('eD').value+x.slice(0,4))}" ${done[s+$('eD').value+x.slice(0,4)]?'checked':''} aria-label="完成：${esc(x)}"></td><td>${f(a)}${b>a?'–'+f(b):''}</td><td>${esc(x)}</td></tr>`).join('')}</table>`;store.set('gl-plan',{d:$('eD').value,s,w,min});drawPast()};
 
 /* ---------- 啟動 ---------- */
-show('study');const old=store.get('gl-place');if(old&&old.lat)setP(old);
+{const p=store.get('gl-plan');if(p&&p.d>=ymd(new Date())){$('eD').value=p.d;$('eD').onchange();$('eS').value=p.s;$('eW').value=p.w;$('eM').value=p.min;$('plan').click()}}
+outs();show('study');const old=store.get('gl-place');if(old&&old.lat)setP(old);
 </script>
 </body>
 </html>
